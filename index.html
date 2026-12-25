@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài Tập Rèn Luyện</title>
+<meta name="claude:search" content="Trang luyện lập trình Python với 200 bài tiếng Việt chia bốn mục: cơ bản, nâng cao, luyện thi, nâng cao bổ sung. Người học chọn bài, viết mã, chạy thử và chấm theo test mẫu.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2fb;--card:#fff;--ink:#263043;--soft:#f0f4fa;--ok:#14804a;--bad:#c92a2a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111622;--card:#1b2232;--ink:#e4e9f5;--soft:#252e43;--ok:#69db95;--bad:#ff8787}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111622;--card:#1b2232;--ink:#e4e9f5;--soft:#252e43;--ok:#69db95;--bad:#ff8787}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+nav,article{background:var(--card);border-radius:16px;padding:12px}article{padding:20px}
+button{font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+nav button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;padding:10px 12px}
+nav button[aria-current=true]{background:linear-gradient(90deg,#1d4ed8,#0f766e);color:#fff;font-weight:600}
+nav button:disabled{opacity:.5}
+#qs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#qs button{min-width:42px;padding:4px}
+#qs .done{background:var(--ok);color:var(--card)}#qs [aria-current=true]{outline:3px solid #1d4ed8}
+pre,textarea{font:14px/1.5 "JetBrains Mono",monospace;background:var(--soft);color:var(--ink);border:0;border-radius:10px;padding:12px;width:100%;overflow:auto;margin:4px 0 12px}
+textarea{min-height:200px}h1{font-size:1.4rem;margin:0 0 12px}
+.de{border:2px solid #3b6fe0;border-radius:14px;overflow:hidden;margin:0 0 20px}
+.de-top{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,#1d4ed8,#0f766e);color:#fff;padding:8px 16px}
+.de h2{font-size:1.05rem;margin:0}#lv{background:#fff;color:#1d3a8a;border-radius:99px;padding:0 12px;font-size:.85rem;font-weight:600}
+#d{font-size:1.2rem;font-weight:600;line-height:1.6;margin:16px}
+.mau{display:flex;flex-wrap:wrap;gap:12px;margin:0 16px}.mau>div{flex:1 1 220px;min-width:0}
+.mau h3{font-size:.9rem;margin:0}.mau pre{border-left:4px solid #0f766e;font-size:15px;max-height:260px}
+#ib pre{border-left-color:#1d4ed8}.de small{display:block;margin:0 16px 12px;opacity:.75}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style></head><body>
+<main><nav id="nav"></nav><article>
+<h1 id="h"></h1><div id="qs"></div><section class="de" aria-label="Đề bài">
+<div class="de-top"><h2>📝 Đề bài</h2><span id="lv"></span></div>
+<p id="d"></p>
+<div class="mau"><div id="ib"><h3>⌨️ Dữ liệu vào mẫu</h3><pre id="si"></pre></div><div><h3>🖥️ Kết quả mẫu</h3><pre id="so"></pre></div></div>
+<small>Chương trình cần in đúng như kết quả mẫu. Không in thêm lời nhắc trong input().</small>
+</section>
+<p><label for="lang">Ngôn ngữ: </label><select id="lang" style="font:inherit;padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--ink)"><option value="py">Python</option><option value="cpp">C++</option></select></p>
+<label for="code">Bài làm</label><textarea id="code" spellcheck="false"></textarea>
+<label for="in">Dữ liệu chạy thử (để trống sẽ dùng dữ liệu mẫu)</label><textarea id="in" style="min-height:70px"></textarea>
+<button id="try">Chạy thử</button> <button id="grade">Chấm bài</button> <button id="next">Bài tiếp theo</button>
+<div aria-live="polite"><p id="msg"></p><pre id="res" hidden></pre></div>
+</article></main>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script>
+const R=`Tổng hai số~Cho a, b (|a|, |b| ≤ 10⁹). In a + b.~3 5~8
+Hình chữ nhật~Cho hai cạnh, in chu vi và diện tích.~4 3~14 12
+Đổi thời gian~Đổi t giây ra giờ, phút, giây.~3725~1 2 5
+Chẵn lẻ~In CHAN nếu n chẵn, ngược lại in LE.~7~LE
+Số lớn nhất~Tìm số lớn nhất trong ba số.~4 9 2~9
+Năm nhuận~Kiểm tra năm y có nhuận không.~2024~YES
+Tam giác~Ba số dương có là ba cạnh tam giác không?~3 4 5~YES
+Xếp loại~Điểm ≥ 8: GIOI; ≥ 6.5: KHA; ≥ 5: TB; còn lại: YEU.~7.5~KHA
+Tiền điện~50 kWh đầu giá 2000 đồng, 50 kWh tiếp 2500, còn lại 3000. Tính tiền n kWh.~120~285000
+Phương trình bậc nhất~Giải ax + b = 0 (a ≠ 0), in 2 chữ số thập phân.~2 -4~2.00
+Tổng 1 đến n~n ≤ 10⁹.~10~55
+Giai thừa~Tính n! (n ≤ 20).~5~120
+Đếm ước~Đếm ước dương của n ≤ 10⁶.~12~6
+Tổng chữ số~Tính tổng các chữ số của n.~2026~10
+Số đảo ngược~In số đảo của n, bỏ số 0 ở đầu.~1230~321
+UCLN và BCNN~Cho a, b ≤ 10⁹.~12 18~6 36
+Số nguyên tố~Kiểm tra n ≤ 10⁹.~17~YES
+Fibonacci~F₁ = F₂ = 1, tìm Fₙ (n ≤ 90).~10~55
+Số hoàn hảo~n có bằng tổng các ước nhỏ hơn nó không?~28~YES
+Bội của 3 hoặc 5~Đếm số từ 1 đến n chia hết cho 3 hoặc 5.~15~7
+Tổng dãy~Tính tổng n phần tử.~4|1 2 3 4~10
+Max và vị trí~In giá trị lớn nhất và vị trí đầu tiên của nó.~5|3 9 2 9 1~9 2
+Đếm số chẵn~Đếm số chẵn trong dãy.~5|1 2 4 7 8~3
+Trung bình số dương~In 2 chữ số thập phân, dãy có ít nhất một số dương.~4|-2 3 5 0~4.00
+Đảo dãy~In dãy theo thứ tự ngược lại.~3|1 2 3~3 2 1
+Đếm x~Nhập n, x rồi dãy. Đếm số lần x xuất hiện.~5 2|2 5 2 1 2~3
+Sắp xếp~Sắp dãy tăng dần.~4|5 1 4 2~1 2 4 5
+Lớn thứ hai~Tìm giá trị khác nhau lớn thứ hai (luôn tồn tại).~5|7 3 7 5 1~5
+Cây xanh~Nhập N, L, M rồi chiều cao N cây. Đếm cây cao trong [L, L+M].~6 8 3|8 12 11 7 9 10~4
+Vào vòng 2~Nhập n, k và điểm n thí sinh. Đếm người có điểm dương, không thấp hơn điểm hạng k.~5 3|10 8 8 8 5~4
+Dãy đối xứng~Kiểm tra dãy có đối xứng không.~5|1 2 3 2 1~YES
+Nguyên tố trong dãy~Đếm số nguyên tố, aᵢ ≤ 10⁶.~5|2 4 5 9 11~3
+Cặp kề tăng~Đếm vị trí i mà aᵢ < aᵢ₊₁.~5|1 3 2 4 5~3
+Bỏ trùng~Giữ lần xuất hiện đầu của mỗi giá trị (n ≤ 1000).~6|1 2 1 3 2 1~1 2 3
+Biên độ~Tính max − min.~4|4 9 1 7~8
+Đếm ký tự~Đếm ký tự khác dấu cách.~Tin hoc~6
+Đảo xâu~In xâu đảo ngược.~abc~cba
+Chữ hoa~Đổi toàn bộ sang chữ hoa.~tin hoc~TIN HOC
+Đếm từ~Các từ cách nhau một hoặc nhiều dấu cách.~toi  yeu tin hoc~4
+Từ bắt đầu bằng a~Đếm từ bắt đầu bằng a hoặc A.~An an com va anh~3
+Đếm chữ số~Đếm ký tự chữ số trong xâu.~a1b22c~3
+Xâu đối xứng~Kiểm tra xâu đối xứng.~level~YES
+Đếm nguyên âm~Nguyên âm là a, e, i, o, u (hoa và thường).~Lap trinh~2
+Chuẩn hóa xâu~Bỏ dấu cách thừa.~  xin   chao  ~xin chao
+Số ba chữ số~T bộ, mỗi bộ một số N ≤ 27. Đếm số 3 chữ số có tổng chữ số bằng N.~2|2|3~3|6
+Đếm hình chữ nhật~Hai cạnh nguyên trong [m, n], [a, b] và [b, a] là một.~2 4~6
+Chọn bi~Có n bi số chẵn, m bi số lẻ. Đếm cách chọn 2 bi có tổng chẵn.~3 2~4
+Gà và chó~Biết số con x và số chân y. In số gà, số chó.~36 100~22 14
+Tam giác sao~In tam giác vuông cao n dòng.~3~*|**|***
+Số chính phương~Kiểm tra n ≤ 10¹².~49~YES
+Sàng nguyên tố~Đếm số nguyên tố ≤ n ≤ 10⁷.~100~25
+Nguyên tố anh em~Đếm cặp (p, p+4) với p+4 ≤ n ≤ 10⁷.~100~8
+Nguyên tố sinh đôi~Đếm cặp (p, p+2) với p+2 ≤ n ≤ 10⁷.~100~8
+Hợp số đơn giản~N = p₁·p₂ nguyên tố (được bằng nhau). T ≤ 10, N ≤ 10⁹.~3|4|12|15~YES|NO|YES
+Phân tích thừa số~n ≤ 10¹².~360~2^3 3^2 5^1
+Số lượng ước~n ≤ 10¹².~3600~45
+Tổng ước~n ≤ 10¹².~12~28
+Đúng ba ước~Kiểm tra n ≤ 10¹² có đúng 3 ước không.~49~YES
+Số 0 tận cùng~Đếm số 0 ở cuối n! (n ≤ 10¹⁸).~100~24
+Lũy thừa lớn~Tính aᵇ mod (10⁹+7), b ≤ 10¹⁸.~2 10~1024
+UCLN của dãy~Tìm UCLN cả dãy.~3|12 18 30~6
+Goldbach~Đếm cách viết n chẵn ≤ 10⁶ thành p + q (p ≤ q nguyên tố).~20~2
+Số liên tiếp~Viết N < 10¹⁶ thành tổng K ≥ 2 số nguyên dương liên tiếp. Tìm K lớn nhất, không có in 0.~45~9
+Nguyên tố trong đoạn~Đếm trong [L, R], R ≤ 10¹², R − L ≤ 10⁶.~10 30~6
+Tổng chữ số nguyên tố~Đếm số trong [1, n] (n ≤ 10⁶) có tổng chữ số nguyên tố.~20~9
+Tổng đoạn~Nhập n, q, dãy, rồi q truy vấn l r.~5 2|1 2 3 4 5|1 3|2 5~6|14
+Đoạn con lớn nhất~Tổng lớn nhất của đoạn con khác rỗng.~6|-2 4 -1 3 -5 2~6
+Đoạn tăng dài nhất~Độ dài đoạn liên tiếp tăng ngặt.~6|1 2 3 2 4 5~3
+Cặp tổng S~Nhập n, S, dãy. Đếm cặp i < j có tổng S.~5 6|1 5 3 3 4~2
+Xuất hiện nhiều nhất~In giá trị (nhỏ nhất nếu hòa) và số lần.~6|3 1 3 2 1 5~1 2
+Giá trị phân biệt~Đếm số giá trị khác nhau.~5|4 4 2 7 2~3
+Tìm kiếm nhị phân~Nhập n, q, dãy, q số x. Đếm phần tử ≤ x.~5 2|5 1 9 3 7|4 9~2|5
+Đoạn ngắn nhất~Dãy dương, độ dài đoạn ngắn nhất có tổng ≥ S, không có in 0.~6 7|2 3 1 2 4 3~2
+Tổng chia hết K~Đếm đoạn con có tổng chia hết cho K.~5 5|4 5 0 -2 -3~6
+Lớn hơn kế tiếp~Với mỗi aᵢ, in số đầu tiên bên phải lớn hơn, không có in −1.~4|4 5 2 10~5 10 10 -1
+Trộn dãy~Trộn hai dãy tăng trong O(n+m).~3 2|1 4 6|2 5~1 2 4 5 6
+Cửa sổ k~Tổng lớn nhất của k phần tử liên tiếp.~5 2|1 4 2 7 3~10
+Xoay phải~Xoay dãy sang phải k bước.~5 2|1 2 3 4 5~4 5 1 2 3
+Hàng lớn nhất~Ma trận n×m, tìm hàng có tổng lớn nhất.~2 2|1 2|5 0~2
+Xoắn ốc~In ma trận theo chiều xoắn ốc.~3 3|1 2 3|4 5 6|7 8 9~1 2 3 6 9 8 7 4 5
+Ký tự phổ biến~Ký tự xuất hiện nhiều nhất, hòa lấy ký tự nhỏ nhất.~banana~a
+Nén xâu~Ghi mỗi ký tự kèm số lần lặp liên tiếp.~aaabccd~a3b1c2d1
+Giải nén~Ngược của nén xâu, số lặp có thể nhiều chữ số.~a2b3~aabbb
+Từ dài nhất~In từ dài nhất xuất hiện đầu tiên.~em hoc lap trinh~trinh
+Đảo thứ tự từ~In các từ theo thứ tự ngược.~toi yeu tin~tin yeu toi
+Đảo chữ~Hai xâu có cùng ký tự và số lượng không?~listen|silent~YES
+Tổng số trong xâu~Cộng các số xuất hiện trong xâu.~a12b3c100~115
+Mã Caesar~Dịch chữ thường đi k vị trí, vòng từ z về a.~xyz 3~abc
+Không lặp ký tự~Độ dài xâu con liên tiếp dài nhất không lặp ký tự.~abcabcbb~3
+Dãy ngoặc~Kiểm tra dãy ()[]{} có đúng không.~{[()]}~YES
+Xâu nhị phân~Liệt kê xâu nhị phân độ dài n ≤ 15.~2~00|01|10|11
+Hoán vị~Liệt kê hoán vị 1..n (n ≤ 8) theo từ điển.~3~123|132|213|231|312|321
+Leo cầu thang~Mỗi bước 1 hoặc 2 bậc, đếm cách lên n ≤ 80 bậc.~5~8
+Cái túi~n ≤ 100 vật (khối lượng, giá trị), sức chứa W ≤ 10⁵, mỗi vật lấy một lần.~3 5|2 3|3 4|4 5~7
+Xâu con chung~Độ dài dãy con chung dài nhất của hai xâu (≤ 1000).~abcde|ace~3
+Dãy con tăng~Độ dài dãy con tăng ngặt dài nhất, n ≤ 10⁵.~6|5 1 6 2 3 4~4
+Đổi tiền ít tờ~n loại tiền không giới hạn, tạo S ≤ 10⁵, không được in −1.~3 11|1 5 7~3
+Xếp lịch~Chọn nhiều cuộc họp không chồng nhau, được nối tiếp đầu cuối.~3|1 3|2 5|3 6~2
+Đường đi trên lưới~Đi phải hoặc xuống, tìm tổng lớn nhất.~2 3|1 2 3|4 1 1~7
+Tổ hợp~C(n, k) mod (10⁹+7), n ≤ 10⁶.~5 2~10
+Số chính phương~Đếm số chính phương trong [a, b], b ≤ 10¹⁸.~10 50~4
+Tổng số lẻ~Tổng các số lẻ trong [L, R], R ≤ 10⁹.~3 9~24
+Chữ số thứ n~Viết liền 123456789101112…, tìm chữ số thứ n ≤ 10¹⁵.~15~2
+Cặp hiệu k~Đếm cặp i < j có |aᵢ − aⱼ| = k.~5 2|1 3 5 3 7~5
+Xâu đối xứng~Độ dài đoạn con liên tiếp đối xứng dài nhất, xâu ≤ 5000 ký tự.~abacdc~3
+Nguyên tố đối xứng~Liệt kê số nguyên tố đối xứng ≤ n ≤ 10⁶.~150~2 3 5 7 11 101 131
+Số may mắn~Đếm số ≤ n ≤ 10¹⁸ chỉ gồm chữ số 4 và 7.~100~6
+Ước chung~Đếm ước chung của a, b ≤ 10¹².~12 18~4
+Xếp hàng~Sắp thứ tự phục vụ để tổng thời gian chờ và phục vụ của mọi người nhỏ nhất.~3|3 1 2~10
+Đoạn tổng S~Đếm đoạn con có tổng bằng S, phần tử có thể âm. Nhập n, S, dãy.~5 3|1 2 -1 1 2~3
+Siêu nguyên tố~Liệt kê số n chữ số (n ≤ 8) mà mọi tiền tố đều nguyên tố.~2~23 29 31 37 53 59 71 73 79
+Thuyền cứu hộ~Mỗi thuyền chở tối đa 2 người, tổng cân nặng ≤ W. Tìm số thuyền ít nhất.~4 100|70 30 60 50~3
+Bậc thang~Hàng i cần i viên gạch. Với n ≤ 10¹⁸ viên, xếp đầy được mấy hàng?~10~4
+Từ phổ biến~Không phân biệt hoa thường, in từ xuất hiện nhiều nhất (hòa lấy từ nhỏ hơn theo từ điển).~An an Binh~an
+Hình vuông~Cạnh hình vuông lớn nhất toàn số 1 trong ma trận 0/1 cỡ ≤ 1000×1000.~2 3|1 1 0|1 1 1~2
+Tổng bội~Tổng các số nhỏ hơn n chia hết cho 3 hoặc 5, n ≤ 10⁹.~10~23
+Bóng đèn~n ≤ 10¹⁸ đèn đang tắt; lượt i đổi trạng thái các đèn là bội của i (i = 1..n). Đếm đèn sáng.~10~3
+Số lớn~Cộng hai số nguyên không âm tới 1000 chữ số.~999|1~1000
+Cắt gỗ~Đặt lưỡi cưa ở độ cao H nguyên, lấy phần gỗ cao hơn H. Tìm H lớn nhất để được ít nhất M mét (n ≤ 10⁶).~4 7|20 15 10 17~15
+Không kề nhau~Chọn các phần tử dương không kề nhau có tổng lớn nhất.~5|2 7 9 3 1~12
+Armstrong~Liệt kê số trong [a, b] (b ≤ 10⁶) bằng tổng lũy thừa bậc k các chữ số, k là số chữ số.~100 500~153 370 371 407
+Đếm tam giác~Đếm bộ 3 đoạn tạo thành tam giác, n ≤ 5000.~5|2 3 4 5 6~7
+Cộng phân số~Cộng a/b + c/d và rút gọn (số dương ≤ 10⁹).~1 2 1 6~2 3
+Đếm đảo~Ô 1 là đất, kề cạnh thì cùng đảo. Đếm số đảo.~2 3|1 0 1|1 0 0~2
+Cách đổi tiền~Đếm cách tạo số tiền S từ các mệnh giá, không kể thứ tự, mod 10⁹+7.~3 5|1 2 5~4
+Nguyên tố cùng nhau~Đếm số k ≤ n có UCLN(k, n) = 1, n ≤ 10¹².~10~4
+Khoảng trống~Hiệu lớn nhất giữa hai số nguyên tố liên tiếp ≤ n (3 ≤ n ≤ 10⁷).~30~6
+Phủ đoạn~Cho n đoạn [l, r] tính cả hai đầu, tìm điểm được nhiều đoạn phủ nhất và in số đoạn đó.~3|1 5|2 6|4 8~3
+Xóa chữ số~Xóa đúng k chữ số để số còn lại lớn nhất (độ dài ≤ 10⁶).~1924 2~94
+Mê cung~Ô . đi được, ô # là tường. Số bước ít nhất từ góc trên trái tới góc dưới phải, không tới được in −1.~2 3|..#|#..~3
+Ngày tiếp theo~Cho ngày, tháng, năm hợp lệ, in ngày kế tiếp.~28 2 2024~29 2 2024
+Số La Mã~Đổi n ≤ 3999 sang số La Mã.~2026~MMXXVI
+Cặp chia hết~Đếm cặp i < j có aᵢ + aⱼ chia hết cho k.~5 3|1 2 3 4 5~4
+Bảng xếp hạng~Nhập n dòng tên (không dấu cách) và điểm. In tên theo điểm giảm dần, hòa thì theo tên.~3|An 8|Binh 9|Chi 8~Binh|An|Chi
+Chia đoạn~Chia dãy dương thành k đoạn liên tiếp sao cho tổng đoạn lớn nhất là nhỏ nhất.~5 2|7 2 5 10 8~18
+Số chẵn lớn nhất~Xếp lại các chữ số của n (tới 10⁵ chữ số, có ít nhất một chữ số chẵn khác 0) thành số chẵn lớn nhất.~1234~4312
+Số nhỏ nhất~Tìm số nhỏ nhất có N chữ số, tổng chữ số bằng S (1 ≤ S ≤ 9N).~3 20~299
+Cập nhật đoạn~Dãy n số 0, q lần cộng v vào đoạn [l, r], in dãy cuối.~5 2|1 3 2|2 5 1~2 3 3 1 1
+Xâu Fibonacci~S₁ = a, S₂ = b, Sₙ = Sₙ₋₂ + Sₙ₋₁. Tìm ký tự thứ k của Sₙ (n ≤ 80).~5 2~b
+Ếch nhảy~Ếch ở cột 1, mỗi lần nhảy tối đa k cột, chi phí |hᵢ − hⱼ|. Tìm chi phí ít nhất tới cột n.~4 2|10 30 40 20~30
+Không chia hết~Đếm số trong [L, R] không chia hết cho a và cũng không chia hết cho b (≤ 10¹²; a, b ≤ 10⁶).~1 10 2 3~3
+Ước nguyên tố~Tìm ước nguyên tố lớn nhất của n (2 ≤ n ≤ 10¹²).~13195~29
+Nhóm đảo chữ~Cho n từ, đếm số nhóm từ là hoán vị chữ cái của nhau.~4|tan|ant|bat|nat~2
+Lưới có vật cản~Đếm đường đi phải/xuống, ô 1 là vật cản, mod 10⁹+7.~3 3|0 0 0|0 1 0|0 0 0~2
+Hứng nước mưa~Cho chiều cao n cột rộng 1, tính lượng nước đọng lại.~12|0 1 0 2 1 0 1 3 2 1 2 1~6
+Bộ ba Pythagore~Đếm bộ a ≤ b < c ≤ n (n ≤ 5000) có a² + b² = c².~15~4
+Tạo đối xứng~Số ký tự ít nhất cần xóa để xâu (≤ 5000) thành đối xứng.~abcda~2
+Cửa sổ trượt~In giá trị lớn nhất của mỗi đoạn k phần tử liên tiếp, n ≤ 10⁶.~8 3|1 3 -1 -3 5 3 6 7~3 3 5 5 6 7
+Chia đôi~Có chia được dãy dương thành hai nhóm tổng bằng nhau không? Tổng ≤ 10⁵.~4|1 5 11 5~YES
+Bảng nhân~Trong bảng nhân n×m (n, m ≤ 10⁶), tìm số đứng thứ k khi sắp tăng dần.~3 3 5~3
+Tổng phi hàm Euler~Tính φ(1) + … + φ(n), n ≤ 10⁶.~5~10
+Nghịch đảo modulo~Tìm x dương nhỏ nhất để a·x chia p dư 1 (p nguyên tố).~3 11~4
+Nhiều ước nhất~Số nhỏ nhất trong [1, n] có nhiều ước nhất và số ước của nó.~20~12 6
+BCNN 1 đến n~In BCNN của 1..n mod 10⁹+7.~10~2520
+Cặp nguyên tố cùng nhau~Đếm cặp i < j có UCLN bằng 1.~4|2 3 4 9~4
+Tích hai nguyên tố khác nhau~Đếm số ≤ n có dạng p·q, p < q nguyên tố.~20~4
+Đổi cơ số~Đổi n sang cơ số b (2 ≤ b ≤ 16).~255 16~FF
+Ước của giai thừa~Đếm ước của n! mod 10⁹+7.~4~8
+Hệ đồng dư~Cho a r b s (a, b nguyên tố cùng nhau). Tìm x ≥ 0 nhỏ nhất có x mod a = r, x mod b = s.~3 2 5 3~8
+Fibonacci siêu lớn~Tính Fₙ mod 10⁹+7, n ≤ 10¹⁸.~10~55
+Tổng hình chữ nhật~Nhập n m q, ma trận, q truy vấn (hàng 1, cột 1, hàng 2, cột 2).~2 2 1|1 2|3 4|1 1 2 2~10
+Bộ ba tổng S~Nhập n S, dãy. Đếm i < j < k có tổng S.~5 9|1 2 3 4 5~2
+Nhiều nhất k loại~Đoạn dài nhất có không quá k giá trị khác nhau.~6 2|1 2 1 3 3 4~3
+Nghịch thế~Đếm cặp i < j có aᵢ > aⱼ.~5|2 4 1 3 5~3
+Nhỏ thứ k~Nhập n k, dãy. Tìm phần tử nhỏ thứ k.~5 2|7 1 5 3 9~3
+Gộp đoạn~Gộp các đoạn giao nhau, in theo đầu trái tăng dần.~3|1 3|2 6|8 10~1 6|8 10
+Phần tử quá bán~In giá trị xuất hiện hơn n/2 lần, không có in -1.~5|2 2 1 2 3~2
+Số dương còn thiếu~Số nguyên dương nhỏ nhất không có trong dãy.~4|3 4 -1 1~2
+Chuỗi giá trị liên tiếp~Độ dài lớn nhất của tập giá trị liên tiếp có trong dãy.~6|100 4 200 1 3 2~4
+Tích trừ chính nó~Với mỗi i, in tích các phần tử còn lại mod 10⁹+7, không dùng phép chia.~4|1 2 3 4~24 12 8 6
+Xếp bò~Nhập n k, vị trí chuồng. Đặt k bò sao cho khoảng cách nhỏ nhất là lớn nhất.~5 3|1 2 8 4 9~3
+Ăn chuối~Nhập n h, các đống. Mỗi giờ ăn tối đa v quả từ một đống. Tìm v nhỏ nhất.~4 8|3 6 7 11~4
+Đóng đinh~Số điểm ít nhất để mỗi đoạn chứa ít nhất một điểm.~3|1 3|2 5|4 6~2
+Sân ga~Cho giờ đến, đi của n tàu. Tìm số ga ít nhất (đi lúc t thì ga dùng lại được lúc t).~3|1 4|2 5|6 7~2
+Công việc có hạn~Mỗi việc 1 ngày, cho hạn chót và thưởng. Tổng thưởng lớn nhất.~4|2 100|1 19|2 27|1 25~127
+Nối dây~Nối hai dây tốn bằng tổng độ dài. Chi phí ít nhất để thành một dây.~4|4 3 2 6~29
+Biểu thức hậu tố~Tính giá trị biểu thức hậu tố.~3 4 + 5 *~35
+Tính biểu thức~Số nguyên với + - * và ngoặc.~2+3*(4-1)~11
+Hình chữ nhật trong biểu đồ~Diện tích lớn nhất, các cột rộng 1.~6|2 1 5 6 2 3~10
+Giải mã xâu~k[s] nghĩa là lặp s k lần, có thể lồng nhau.~3[ab]2[c]~abababcc
+Nhịp giá cổ phiếu~Với mỗi ngày, đếm số ngày liên tiếp tính đến nó có giá không cao hơn.~7|100 80 60 70 60 75 85~1 1 1 2 1 4 6
+Thành phần liên thông~Nhập n m và m cạnh vô hướng. Đếm thành phần.~5 3|1 2|2 3|4 5~2
+Đường ít cạnh nhất~Từ đỉnh 1 đến n, không tới được in -1.~4 4|1 2|2 3|3 4|1 3~2
+Đồ thị hai phía~Tô được 2 màu để hai đỉnh kề khác màu không?~3 3|1 2|2 3|1 3~NO
+Dijkstra~Đường ngắn nhất từ 1 đến n, đồ thị có hướng, trọng số không âm.~3 3|1 3 5|1 2 2|2 3 1~3
+Thứ tự môn học~Cạnh u v: học u trước v. In thứ tự tôpô nhỏ nhất theo từ điển.~3 2|3 1|1 2~3 1 2
+Cây khung nhỏ nhất~Đồ thị vô hướng liên thông, tính tổng trọng số.~3 3|1 2 1|2 3 2|1 3 3~3
+Gộp nhóm~n đỉnh, q lệnh: 1 u v gộp nhóm, 2 u v hỏi cùng nhóm không.~4 3|2 1 2|1 1 2|2 1 2~NO|YES
+Vùng lớn nhất~Diện tích vùng ô 1 liền cạnh lớn nhất.~2 3|1 1 0|0 1 1~4
+Quân mã~Số nước ít nhất giữa hai ô bàn cờ 8×8.~a1 b3~1
+Đoạn chung dài nhất~Độ dài xâu con liên tiếp chung. Mỗi xâu một dòng.~abcxyz|zabcy~3
+Khoảng cách sửa đổi~Số thao tác thêm, xóa, thay ít nhất để biến xâu 1 thành xâu 2.~kitten|sitting~3
+Đếm tập con~Nhập n S, dãy dương. Đếm tập con tổng S, mod 10⁹+7.~4 5|1 2 3 4~2
+Tích lớn nhất~Tích lớn nhất của một đoạn con.~4|2 3 -2 4~6
+Dãy vòng tròn~Chọn phần tử dương không kề nhau trên vòng tròn, tổng lớn nhất.~3|2 3 2~3
+Tam giác số~Đi từ đỉnh xuống đáy qua ô kề dưới, tổng nhỏ nhất.~3|2|3 4|6 5 7~10
+Giải mã chữ số~A=1, …, Z=26. Đếm cách giải mã xâu số.~226~3
+Đếm xâu con đối xứng~Đếm theo vị trí các xâu con đối xứng.~aaa~6
+Tách từ~Nhập s, số từ, các từ. s có ghép được từ các từ (dùng lại được) không?~tinhoc|2|tin|hoc~YES
+Người du lịch~Nhập n, ma trận chi phí. Đi qua mỗi thành phố một lần rồi về, chi phí nhỏ nhất.~3|0 1 4|1 0 2|4 2 0~7`.split("\n").map(l=>{const[t,d,i,o]=l.split("~");return{t,d,i:i.split("|").join("\n"),o:o.split("|").join("\n")}});
+const names=["Cơ bản","Nâng cao","Luyện thi","Nâng cao bổ sung"];
+const $=id=>document.getElementById(id);let t=0,q=0,S={done:{},code:{}};
+try{S=JSON.parse(localStorage.getItem("lt200"))||S}catch(e){}
+const save=()=>{try{localStorage.setItem("lt200",JSON.stringify(S))}catch(e){}};
+const key=()=>t*50+q,item=()=>R[key()];
+const cpp=()=>$("lang").value=="cpp",ck=()=>cpp()?key()+"c":key();
+const mau="#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n";
+async function runCpp(code,input){
+ let r;
+ try{const res=await fetch("https://wandbox.org/api/compile.json",{method:"POST",body:JSON.stringify({compiler:"gcc-head",code,stdin:input+"\n"}),signal:AbortSignal.timeout(30000)});if(!res.ok)throw 0;r=await res.json()}
+ catch(e){throw "Không kết nối được máy chủ biên dịch C++. Bản xem trực tuyến trên claude.ai chặn kết nối này: hãy tải tệp HTML về máy rồi mở bằng Chrome hoặc Edge, có mạng Internet."}
+ if(r.status!=="0")throw r.compiler_error||r.program_error||r.signal||"Chương trình kết thúc bất thường";
+ return r.program_output||"";
+}
+function draw(){
+ $("nav").innerHTML=names.map((n,i)=>`<button data-i="${i}" aria-current="${i==t}"><span>${i+1}. ${n}</span><span>${Object.keys(S.done).filter(k=>Math.floor(k/50)==i).length}/50</span></button>`).join("");
+ $("qs").innerHTML=Array.from({length:50},(_,i)=>`<button data-i="${i}" class="${S.done[t*50+i]?"done":""}" aria-current="${i==q}">${t*50+i+1}</button>`).join("");
+}
+function show(){
+ const p=item();$("h").textContent=`Bài ${key()+1}: ${p.t}`;$("d").textContent=p.d;
+ $("lv").textContent=t==2?"Đề "+(Math.floor(q/5)+1):names[t];$("si").textContent=p.i;$("so").textContent=p.o;
+ $("code").value=S.code[ck()]??(cpp()?mau:"");$("msg").textContent="";$("res").hidden=true;draw();
+}
+async function run(code,input){
+ let out="";const lines=input.split("\n");
+ Sk.configure({__future__:Sk.python3,output:s=>out+=s,inputfunTakesPrompt:true,inputfun:()=>lines.shift()||"",
+  read:f=>{if(!Sk.builtinFiles.files[f])throw "Không có thư viện "+f;return Sk.builtinFiles.files[f]}});
+ Sk.execLimit=3000;
+ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody("<stdin>",false,code,true));
+ return out;
+}
+const norm=s=>s.split("\n").map(x=>x.trimEnd()).join("\n").replace(/\n+$/,"");
+async function judge(all){
+ if(!cpp()&&!window.Sk){$("msg").textContent="Chưa tải được trình chạy Python. Hãy kiểm tra mạng rồi tải lại trang.";return}
+ const k=key(),p=item(),code=$("code").value,input=all?p.i:$("in").value||p.i;let text,ok=false;
+ $("try").disabled=$("grade").disabled=true;
+ try{const o=norm(await (cpp()?runCpp:run)(code,input));ok=all&&o==norm(p.o);text=all?(ok?"Đúng":"Sai")+"\nKết quả của em:\n"+o:o}
+ catch(e){text="Lỗi\n"+e}
+ $("try").disabled=$("grade").disabled=false;
+ if(k!=key())return;
+ $("res").hidden=false;$("res").textContent=text;
+ $("msg").textContent=all?(ok?"✅ Đúng với test mẫu":"❌ Chưa đúng"):"";
+ if(ok){S.done[k]=1;save();draw()}
+}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b){t=+b.dataset.i;q=0;$("in").value="";show()}};
+$("qs").onclick=e=>{const b=e.target.closest("button");if(b){q=+b.dataset.i;$("in").value="";show()}};
+$("code").oninput=e=>{S.code[ck()]=e.target.value;save()};
+$("lang").onchange=show;
+$("code").onkeydown=e=>{if(e.key=="Tab"&&!e.shiftKey){e.preventDefault();e.target.setRangeText("    ",e.target.selectionStart,e.target.selectionEnd,"end");e.target.oninput(e)}};
+$("try").onclick=()=>judge(false);$("grade").onclick=()=>judge(true);
+$("next").onclick=()=>{if(++q==50){q=0;t=(t+1)%4}$("in").value="";show()};
+show();
+</script></body></html>
